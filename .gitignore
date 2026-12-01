@@ -1,0 +1,17 @@
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# 生成物
+dist/
+*.zip
+
+# Office 临时文件
+~$*
+
+# 本地记忆 / 调试
+.workbuddy/
+node_modules/
+*.log

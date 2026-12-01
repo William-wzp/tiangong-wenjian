@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天工问剑 · V3 Demo</title>
+<style>
+:root{--ink:#0d1113;--ink2:#151b1e;--panel:rgba(12,16,18,.86);--gold:#d6b46a;--gold2:#f3dc9c;--cinnabar:#d8432f;--teal:#6fb3ad;--paper:#efe6d2;--txt:#e9e2d0;--dim:#9a9584;
+--kai:"STKaiti","KaiTi","Kaiti SC","楷体","BiauKai",serif;--sans:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--txt);font-family:var(--sans);user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#inkfx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:41;opacity:0;background:#fff}
+#vign{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%)}
+.hidden{display:none!important}
+button{font-family:var(--sans);cursor:pointer}
+.btn{background:linear-gradient(180deg,#2a2a24,#18181a);color:var(--gold2);border:1px solid var(--gold);padding:9px 18px;font-size:15px;letter-spacing:2px;border-radius:2px;transition:.15s;position:relative}
+.btn:hover{background:linear-gradient(180deg,#4a3f25,#251f15);box-shadow:0 0 14px rgba(214,180,106,.45)}
+.btn:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
+.btn.red{border-color:var(--cinnabar);color:#ffd3c8;background:linear-gradient(180deg,#4a1c16,#231010)}
+.btn.red:hover{box-shadow:0 0 16px rgba(216,67,47,.6)}
+.btn.teal{border-color:var(--teal);color:#d7fff9;background:linear-gradient(180deg,#173533,#0e1b1b)}
+.btn.big{font-size:20px;padding:12px 34px;letter-spacing:6px;font-family:var(--kai)}
+.btn small{display:block;font-size:11px;letter-spacing:0;color:#bfb69c;margin-top:2px}
+.kai{font-family:var(--kai)}
+.panel{background:var(--panel);border:1px solid rgba(214,180,106,.45);box-shadow:0 6px 30px rgba(0,0,0,.6),inset 0 0 30px rgba(214,180,106,.05);border-radius:3px}
+.corner{position:relative}
+.corner:before,.corner:after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--gold);pointer-events:none}
+.corner:before{left:-3px;top:-3px;border-right:none;border-bottom:none}
+.corner:after{right:-3px;bottom:-3px;border-left:none;border-top:none}
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+#hudTL{position:absolute;left:18px;top:14px;width:330px}
+.realm{display:flex;align-items:center;gap:10px}
+.realmBadge{width:58px;height:58px;border-radius:50%;border:2px solid var(--gold);background:radial-gradient(circle,#3b2f1b,#121110);display:flex;align-items:center;justify-content:center;font-family:var(--kai);font-size:22px;color:var(--gold2);box-shadow:0 0 14px rgba(214,180,106,.4)}
+.realmTxt b{font-family:var(--kai);font-size:20px;color:var(--gold2);letter-spacing:3px}
+.realmTxt div{font-size:11px;color:var(--dim);margin-top:2px;line-height:1.5}
+.realmTxt .ok{color:#8fe3a8}.realmTxt .no{color:#e98a7c}
+.bar{height:12px;background:rgba(0,0,0,.6);border:1px solid rgba(214,180,106,.35);margin-top:6px;position:relative;overflow:hidden}
+.bar>i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#8f1d17,#e2513b);transition:width .15s}
+.bar.xp>i{background:linear-gradient(90deg,#2a6f7a,#7fe0e8)}
+.bar.fuel>i{background:linear-gradient(90deg,#9a5a12,#ffc35a)}
+.bar>span{position:absolute;inset:0;font-size:10px;line-height:11px;text-align:center;color:#fff;text-shadow:0 0 3px #000}
+.roots{display:flex;gap:6px;margin-top:8px}
+.root{width:62px;padding:3px 0;text-align:center;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.5);font-size:12px}
+.root b{font-family:var(--kai);font-size:16px;display:block}
+.root .pips{letter-spacing:1px;font-size:9px}
+.root.off{opacity:.3}
+.fusion{margin-top:6px;font-family:var(--kai);font-size:15px;color:#ffe3a0;text-shadow:0 0 8px #c08020}
+#hudTC{position:absolute;left:50%;top:10px;transform:translateX(-50%);text-align:center;width:460px}
+#phaseName{font-family:var(--kai);font-size:26px;letter-spacing:6px;color:var(--gold2);text-shadow:0 0 10px rgba(0,0,0,.9),0 0 4px #000}
+#phaseSub{font-size:12px;color:#d9d0b6;text-shadow:0 0 4px #000}
+#phaseBar{height:8px;margin-top:5px;display:flex;border:1px solid rgba(214,180,106,.5);position:relative;background:#000}
+#phaseBar div{height:100%}
+#phaseMark{position:absolute;top:-4px;width:2px;height:14px;background:#fff;box-shadow:0 0 6px #fff}
+#hudTR{position:absolute;right:16px;top:12px;width:250px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:14px}
+.res div{background:rgba(0,0,0,.5);padding:3px 8px;border-left:2px solid var(--gold)}
+.res b{font-family:var(--kai);color:var(--gold2);font-size:17px;float:right}
+.alertBox{margin-top:6px;background:rgba(0,0,0,.55);padding:5px 8px;border-left:2px solid var(--cinnabar);font-size:12px}
+.alertBox .bar>i{background:linear-gradient(90deg,#6b1a10,#ff4a2f)}
+.alertBox em{font-style:normal;color:#ff8a70;font-family:var(--kai);font-size:16px}
+#minimap{margin-top:6px;width:250px;height:250px;border:1px solid rgba(214,180,106,.45);background:rgba(0,0,0,.4);display:block}
+#hudBL{position:absolute;left:16px;bottom:14px;display:flex;gap:10px;align-items:flex-end}
+#wpThumb{width:118px;height:118px;border:1px solid var(--gold);background:radial-gradient(circle,#26231c,#0b0b0b)}
+#wpInfo{font-size:12px;line-height:1.55;max-width:300px;background:rgba(0,0,0,.55);padding:6px 10px}
+#wpInfo b{font-family:var(--kai);font-size:18px}
+#hudBC{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);text-align:center}
+#prompt{font-size:16px;padding:6px 18px;background:rgba(0,0,0,.6);border:1px solid var(--gold);color:var(--gold2);letter-spacing:2px;display:inline-block}
+#chan{width:260px;margin:8px auto 0}
+#chan .bar>i{background:linear-gradient(90deg,#3a6f9a,#bfe7ff)}
+#digUI{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);width:120px;height:120px}
+#hudBR{position:absolute;right:16px;bottom:14px;text-align:right;font-size:12px;color:#cfc6ad;line-height:1.7;text-shadow:0 0 3px #000}
+#hudBR .pav{font-family:var(--kai);font-size:16px;color:var(--gold2)}
+kbd{display:inline-block;border:1px solid #8a7a50;border-radius:3px;padding:0 5px;font-size:11px;background:#1b1a16;color:#f0dca0;margin:0 1px}
+#warn{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-family:var(--kai);font-size:34px;color:#ff5a40;letter-spacing:6px;text-shadow:0 0 18px #ff2a10,0 0 4px #000;white-space:nowrap}
+#toasts{position:absolute;left:50%;top:120px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.toast{background:rgba(10,12,14,.85);border:1px solid rgba(214,180,106,.5);padding:6px 16px;font-size:14px;animation:tin .25s ease-out;color:#f4ead0}
+.toast.good{border-color:#6fd6a8;color:#d7ffe9}.toast.bad{border-color:var(--cinnabar);color:#ffd1c6}.toast.gold{border-color:var(--gold2);color:#ffe9a8}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1}}
+#bossBar{position:absolute;left:50%;top:92px;transform:translateX(-50%);width:560px;text-align:center}
+#bossBar .name{font-family:var(--kai);font-size:20px;color:#ffb7a8;letter-spacing:6px;text-shadow:0 0 8px #900}
+#bossBar .bar{height:14px}
+#barrierTip{position:absolute;left:50%;top:64%;transform:translateX(-50%);color:#bfe7ff;font-size:13px}
+#dmgLayer{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.dmg{position:absolute;font-weight:800;font-family:var(--kai);text-shadow:0 0 3px #000,0 0 6px #000;white-space:nowrap;will-change:transform}
+/* ---------- Pavilion ---------- */
+#pavUI{position:fixed;inset:0;pointer-events:none;z-index:12}
+#pavTop{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;justify-content:center;gap:24px;background:linear-gradient(180deg,rgba(0,0,0,.75),transparent)}
+#pavTitle{font-family:var(--kai);font-size:30px;letter-spacing:12px;color:var(--gold2);text-shadow:0 0 12px #b08030}
+#pavTimer{font-size:14px;color:#ffd0a0;background:rgba(0,0,0,.5);padding:4px 12px;border:1px solid #a0562a}
+#pavRes{position:absolute;right:18px;top:16px;font-size:14px;display:flex;gap:14px;pointer-events:auto}
+#pavRes b{font-family:var(--kai);color:var(--gold2);font-size:18px}
+#pavExit{position:absolute;left:18px;top:14px;pointer-events:auto}
+#pavNav{position:absolute;left:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;pointer-events:auto}
+.nav{width:150px;text-align:left;padding:10px 14px;background:rgba(10,12,14,.8);border:1px solid rgba(214,180,106,.35);color:#e9dcb8;font-family:var(--kai);font-size:19px;letter-spacing:3px}
+.nav small{display:block;font-family:var(--sans);font-size:11px;color:#9a917a;letter-spacing:0}
+.nav.on{border-color:var(--gold2);background:rgba(60,45,20,.85);box-shadow:0 0 14px rgba(214,180,106,.35)}
+#pavPanel{position:absolute;right:18px;top:80px;bottom:18px;width:400px;padding:18px;overflow:auto;pointer-events:auto}
+#pavPanel h2{font-family:var(--kai);font-size:26px;letter-spacing:6px;color:var(--gold2);margin-bottom:4px}
+#pavPanel .sub{font-size:12px;color:var(--dim);margin-bottom:12px}
+.row{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;border-bottom:1px dashed rgba(214,180,106,.18)}
+.row b{color:var(--gold2)}
+.probs{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:10px 0;font-size:11px;text-align:center}
+.probs div{padding:4px 0;background:rgba(255,255,255,.04);border-top:2px solid}
+.btnRow{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.btnRow .btn{flex:1}
+.wcard{display:flex;gap:10px;padding:8px;margin-top:8px;background:rgba(255,255,255,.03);border:1px solid rgba(214,180,106,.25);align-items:center}
+.wcard canvas{width:72px;height:72px;flex:none;background:#0b0b0b;border:1px solid #3a3528}
+.wcard .t{flex:1;font-size:12px;line-height:1.5}
+.wcard .t b{font-family:var(--kai);font-size:16px}
+.wcard.eq{border-color:var(--gold2);box-shadow:inset 0 0 12px rgba(214,180,106,.2)}
+.wcard .ops{display:flex;flex-direction:column;gap:4px}
+.wcard .ops .btn{padding:4px 10px;font-size:12px;letter-spacing:0}
+.affix{display:inline-block;margin:2px 4px 2px 0;padding:1px 6px;border:1px solid rgba(160,120,255,.5);color:#d9caff;font-size:11px;background:rgba(80,50,150,.2)}
+.affix.lock{border-color:#555;color:#777;background:none}
+.tip{font-size:12px;color:var(--dim);line-height:1.6;margin-top:10px}
+.warnTxt{color:#ff9a86;font-size:13px;margin-top:8px}
+/* ---------- sequence ---------- */
+#seqUI{position:fixed;inset:0;pointer-events:none;z-index:30}
+#skipBtn{position:absolute;right:28px;bottom:28px;pointer-events:auto;width:140px;overflow:hidden}
+#skipBtn i{position:absolute;left:0;bottom:0;height:3px;background:var(--gold2);width:0}
+#skipBtn.hot{border-color:#ff8a50;box-shadow:0 0 18px rgba(255,120,60,.7);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 4px rgba(255,120,60,.3)}}
+#bigChar{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-family:var(--kai);font-size:180px;color:#111;opacity:0;white-space:nowrap;letter-spacing:10px}
+#numPop{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);font-family:var(--kai);font-size:72px;color:#ffe9a8;text-shadow:0 0 24px #ff9a20;opacity:0;white-space:nowrap}
+#seqCap{position:absolute;left:50%;bottom:18%;transform:translateX(-50%);font-family:var(--kai);font-size:26px;letter-spacing:6px;color:#fff;text-shadow:0 0 12px #000;white-space:nowrap}
+#quench{position:fixed;left:50%;top:44%;width:220px;height:220px;transform:translate(-50%,-50%);pointer-events:none;z-index:31}
+#quench .gold{position:absolute;inset:70px;border:4px solid #ffd76a;border-radius:50%;box-shadow:0 0 18px #ffb020}
+#quench .ring{position:absolute;left:50%;top:50%;border:3px solid #fff;border-radius:50%;transform:translate(-50%,-50%)}
+#quench .lab{position:absolute;left:0;right:0;bottom:-28px;text-align:center;font-size:13px;color:#ffe6b0;text-shadow:0 0 4px #000}
+/* result card */
+#result{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:860px;z-index:32;display:flex;gap:20px;padding:24px;pointer-events:auto;animation:cardIn .35s ease-out}
+@keyframes cardIn{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}}
+#result canvas{width:300px;height:360px;flex:none;background:radial-gradient(circle at 50% 45%,#2b2416,#090909 70%);border:1px solid #4a3f28}
+#result .info{flex:1;position:relative}
+#rName{font-family:var(--kai);font-size:40px;letter-spacing:4px;line-height:1.2}
+#rMeta{font-size:13px;color:#cfc6ad;margin:6px 0 10px}
+#rSeal{position:absolute;right:0;top:0;width:78px;height:78px;border:3px solid var(--cinnabar);color:var(--cinnabar);font-family:var(--kai);font-size:20px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;transform:rotate(-8deg);opacity:.92;animation:stamp .4s ease-in both .6s}
+@keyframes stamp{from{transform:scale(2.4) rotate(-8deg);opacity:0}to{transform:scale(1) rotate(-8deg);opacity:.92}}
+#rComment{font-family:var(--kai);font-size:16px;color:#e9dcb8;margin:10px 0;padding-left:10px;border-left:2px solid var(--gold)}
+#rHash{font-family:monospace;font-size:10px;color:#8a8470;word-break:break-all;margin-top:8px}
+.rar0{color:#c9cdd1}.rar1{color:#8fd3b6}.rar2{color:#6fd0ff}.rar3{color:#c4a0ff}.rar4{color:#ff9a4a}.rar5{color:#9fefff}.rar6{color:#ffe082;text-shadow:0 0 10px #c99a20}
+/* overlays */
+.ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(4,6,8,.55)}
+#ovTitle{background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,0),rgba(0,0,0,.65));flex-direction:column}
+#logo{font-family:var(--kai);font-size:118px;letter-spacing:22px;color:#f6edd4;text-shadow:0 0 30px rgba(214,180,106,.55),4px 4px 0 #000}
+#logoSub{font-family:var(--kai);font-size:22px;letter-spacing:8px;color:var(--gold2);margin:6px 0 4px}
+#logoTag{font-size:13px;color:#cfc6ad;letter-spacing:3px;margin-bottom:34px}
+.menu{display:flex;flex-direction:column;gap:12px;width:280px}
+.foot{position:absolute;bottom:18px;font-size:12px;color:#9a917a;text-align:center;line-height:1.8}
+#ovLevel .cards{display:flex;gap:22px}
+.lcard{width:250px;height:340px;padding:20px 18px;cursor:pointer;display:flex;flex-direction:column;align-items:center;text-align:center;transition:.15s;pointer-events:auto}
+.lcard:hover{transform:translateY(-8px);box-shadow:0 10px 40px rgba(214,180,106,.35)}
+.lcard .el{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--kai);font-size:44px;margin:6px 0 12px;border:2px solid}
+.lcard h3{font-family:var(--kai);font-size:26px;letter-spacing:4px}
+.lcard .lv{font-size:12px;color:var(--dim);margin:4px 0 10px}
+.lcard p{font-size:14px;line-height:1.6;color:#e6dcc4}
+.lcard .tag{margin-top:auto;font-size:12px;color:#ffd27a}
+.lcard.fusion{border-color:#ffd76a;box-shadow:0 0 30px rgba(255,200,80,.35)}
+#lvTitle{position:absolute;top:12%;width:100%;text-align:center;font-family:var(--kai);font-size:40px;letter-spacing:12px;color:var(--gold2);text-shadow:0 0 18px #b08020}
+#ovPause .box,#ovEnd .box,#ovArchive .box,#ovCert .box,#ovFull .box,#ovHelp .box{padding:26px 30px;min-width:440px;max-height:88vh;overflow:auto}
+.box h2{font-family:var(--kai);font-size:32px;letter-spacing:8px;color:var(--gold2);text-align:center;margin-bottom:14px}
+.set{display:flex;justify-content:space-between;align-items:center;padding:8px 0;font-size:14px;border-bottom:1px dashed rgba(214,180,106,.2);gap:20px}
+.set input[type=range]{width:160px}
+#archGrid{display:grid;grid-template-columns:repeat(5,150px);gap:10px;max-height:62vh;overflow:auto;padding:4px}
+.acard{border:1px solid rgba(214,180,106,.3);background:rgba(0,0,0,.4);padding:6px;cursor:pointer;text-align:center;font-size:12px}
+.acard:hover{border-color:var(--gold2)}
+.acard canvas{width:136px;height:136px;display:block;margin:0 auto 4px;background:#0b0b0b}
+.acard b{font-family:var(--kai);font-size:14px;display:block}
+.endStats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.endStats div{text-align:center;background:rgba(255,255,255,.04);padding:10px 4px;font-size:12px;color:var(--dim)}
+.endStats b{display:block;font-family:var(--kai);font-size:26px;color:var(--gold2)}
+#dawnUI{position:fixed;inset:0;z-index:20;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#dawnUI .t1{font-family:var(--kai);font-size:30px;letter-spacing:10px;color:#fff3d0;text-shadow:0 0 18px #ff9a40}
+#dawnUI .t2{font-family:var(--kai);font-size:96px;letter-spacing:20px;color:#ffe9b0;text-shadow:0 0 40px #ffb040,0 0 8px #000;margin-top:8px}
+#dawnUI .t3{font-size:14px;color:#fff;margin-top:12px;text-shadow:0 0 6px #000}
+#debugPanel{position:fixed;left:8px;bottom:150px;z-index:60;font-size:11px;background:rgba(80,0,0,.7);border:1px solid #f55;padding:6px 8px;line-height:1.6;color:#fdd;pointer-events:none}
+#fadeBlack{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:39;transition:opacity .3s}
+.cardPv{border:1px solid #3a3528}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vign"></div>
+<div id="dmgLayer"></div>
+
+<div id="hud" class="hidden">
+  <div id="hudTL">
+    <div class="realm"><div class="realmBadge" id="realmBadge">炼</div><div class="realmTxt"><b id="realmName">炼气</b><div id="realmNext"></div></div></div>
+    <div class="bar"><i id="hpBar"></i><span id="hpTxt"></span></div>
+    <div class="bar xp"><i id="xpBar"></i><span id="xpTxt"></span></div>
+    <div class="roots" id="roots"></div>
+    <div class="fusion" id="fusionTxt"></div>
+  </div>
+  <div id="hudTC">
+    <div id="phaseName">第一昼 · 白天</div>
+    <div id="phaseSub"></div>
+    <div id="phaseBar"></div>
+  </div>
+  <div id="hudTR">
+    <div class="res">
+      <div>灵石<b id="rGold">0</b></div><div>陨铁<b id="rIron">0</b></div>
+      <div>灵核<b id="rCore">0</b></div><div>击杀<b id="rKill">0</b></div>
+    </div>
+    <div class="alertBox">警戒度 <b id="alertNum">0</b> · 今夜预计怪潮 <em id="alertMul">×1.0</em><div class="bar"><i id="alertBar"></i></div></div>
+    <div class="alertBox" style="border-left-color:#ffb040">灵火<div class="bar fuel"><i id="fuelBar"></i><span id="fuelTxt"></span></div></div>
+    <canvas id="minimap" width="250" height="250"></canvas>
+  </div>
+  <div id="hudBL"><canvas id="wpThumb" width="236" height="236"></canvas><div id="wpInfo"></div></div>
+  <div id="hudBC"><div id="prompt" class="hidden"></div><div id="chan" class="hidden"><div class="bar"><i id="chanBar"></i><span id="chanTxt">回阁咏唱</span></div></div></div>
+  <canvas id="digUI" width="240" height="240" class="hidden"></canvas>
+  <div id="hudBR"></div>
+  <div id="bossBar" class="hidden"><div class="name" id="bossName"></div><div class="bar"><i id="bossHp"></i></div></div>
+  <div id="warn"></div>
+  <div id="barrierTip"></div>
+  <div id="toasts"></div>
+</div>
+
+<div id="pavUI" class="hidden">
+  <div id="pavTop"><div id="pavTitle">万剑阁</div><div id="pavTimer" class="hidden"></div></div>
+  <button class="btn" id="pavExit">出阁 <kbd>Esc</kbd></button>
+  <div id="pavRes"></div>
+  <div id="pavNav"></div>
+  <div id="pavPanel" class="panel corner"></div>
+</div>
+
+<div id="seqUI" class="hidden">
+  <div id="bigChar"></div><div id="numPop"></div><div id="seqCap"></div>
+  <button class="btn" id="skipBtn">长按跳过 <kbd>Space</kbd><i></i></button>
+</div>
+<div id="quench" class="hidden"><div class="gold"></div><div class="ring"></div><div class="lab">节拍淬火：光环收到金圈时按 <kbd>Space</kbd> / 点击</div></div>
+
+<div id="result" class="panel corner hidden">
+  <canvas id="rCanvas" width="600" height="720"></canvas>
+  <div class="info">
+    <div id="rSeal">天工<br>之印</div>
+    <div id="rName"></div><div id="rMeta"></div>
+    <div id="rStats"></div>
+    <div id="rAffix"></div>
+    <div id="rComment"></div>
+    <div id="rHash"></div>
+    <div class="btnRow" id="rBtns"></div>
+  </div>
+</div>
+
+<div id="dawnUI" class="hidden"><div class="t1" id="dawnT1">晨曦破云</div><div class="t2" id="dawnT2">筑基</div><div class="t3" id="dawnT3"></div></div>
+
+<div id="ovTitle" class="ov">
+  <div id="logo">天工问剑</div>
+  <div id="logoSub">白天拾荒 · 万剑阁请剑锻剑 · 夜晚渡劫</div>
+  <div id="logoTag">每一把神兵，独一无二</div>
+  <div class="menu">
+    <button class="btn big" id="bStart">开始问剑</button>
+    <button class="btn" id="bArchive">剑灵图鉴</button>
+    <button class="btn" id="bHelp">操作说明</button>
+    <button class="btn" id="bSet">设置</button>
+  </div>
+  <div class="foot">V3 黑客松 Demo · PC 浏览器键鼠 · 一局约 12 分钟（3 昼夜）<br>所有美术均为程序生成，可在 assets/ 放入同名 PNG 替换</div>
+</div>
+<div id="ovLevel" class="ov hidden"><div id="lvTitle">灵根三选一</div><div class="cards" id="lvCards"></div></div>
+<div id="ovPause" class="ov hidden"><div class="box panel corner"><h2 id="pauseTitle">暂停</h2><div id="settings"></div><div class="btnRow" id="pauseBtns"></div></div></div>
+<div id="ovEnd" class="ov hidden"><div class="box panel corner" style="width:640px"><h2 id="endTitle"></h2><div id="endSub" class="kai" style="text-align:center;font-size:18px;color:#e9dcb8"></div><div class="endStats" id="endStats"></div><div class="btnRow"><button class="btn big" id="bAgain">再来一局</button><button class="btn" id="bEndArch">剑灵图鉴</button><button class="btn" id="bEndTitle">返回标题</button></div></div></div>
+<div id="ovArchive" class="ov hidden"><div class="box panel corner"><h2>剑灵图鉴</h2><div class="sub" id="archSub" style="text-align:center;font-size:12px;color:#9a917a;margin-bottom:10px"></div><div id="archGrid"></div><div class="btnRow"><button class="btn" id="bArchClose">关闭</button></div></div></div>
+<div id="ovCert" class="ov hidden"><div class="box panel corner" style="width:760px"><h2>剑灵证书</h2><div id="certBody"></div><div class="btnRow"><button class="btn" id="bCertPng">导出证书图片</button><button class="btn" id="bCertJson">导出 JSON</button><button class="btn teal" id="bCertChain">上链证明（预留）</button><button class="btn" id="bCertClose">关闭</button></div></div></div>
+<div id="ovFull" class="ov hidden"><div class="box panel corner" style="width:620px"><h2>神兵已满</h2><div class="tip" style="text-align:center">最多持有 3 把神兵。请选择一把熔炼（只产陨铁）或丢弃教学铁剑。</div><div id="fullList"></div></div></div>
+<div id="ovHelp" class="ov hidden"><div class="box panel corner" style="width:640px"><h2>操作说明</h2>
+<div class="set"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 方向键</span><span>移动（飞剑自动索敌）</span></div>
+<div class="set"><span><kbd>F</kbd></span><span>门前 3 米内入阁</span></div>
+<div class="set"><span><kbd>H</kbd></span><span>任意位置咏唱 3 秒回阁（移动/受击打断）</span></div>
+<div class="set"><span><kbd>E</kbd></span><span>挖掘埋藏点（按住开始，金色窗口内再按精挖）/ 爬树 / 拾灯油</span></div>
+<div class="set"><span><kbd>Esc</kbd></span><span>暂停与设置；阁内为出阁</span></div>
+<div class="set"><span>滚轮</span><span>缩放镜头</span></div>
+<div class="tip">循环：白天拾灵石（警戒度↑，夜里怪潮↑）→ 入阁请剑 / 锻造 → 黄昏钟鸣 → 夜战割草升级灵根 → 天劫封阁，撑到黎明突破境界。第 3 夜击杀无头将军即飞升。<br>夜战每夜最多入阁 2 次、每次 20 秒；天劫期间封阁。</div>
+<div class="btnRow"><button class="btn" id="bHelpClose">知道了</button></div></div></div>
+<div id="fadeBlack"></div>
+<canvas id="inkfx"></canvas>
+<div id="flash"></div>
+<div id="debugPanel" class="hidden"></div>
+
+<script src="lib/three.min.js"></script>
+<script src="assets/manifest.js"></script>
+<script src="js/00_core.js"></script>
+<script src="js/01_render.js"></script>
+<script src="js/02_spirit.js"></script>
+<script src="js/03_world.js"></script>
+<script src="js/04_actors.js"></script>
+<script src="js/05_combat.js"></script>
+<script src="js/06_pavilion.js"></script>
+<script src="js/07_game.js"></script>
+</body>
+</html>
