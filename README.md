@@ -4,6 +4,17 @@
 
 国风重彩水墨 + 暗黑武侠的 3D 肉鸽（roguelite）。纯网页实现（three.js），**无需安装、无需构建，双击 `index.html` 就能玩**。当前是黑客松演示版（V3 PRD 的 P0 范围），欢迎一起迭代。
 
+**▶ 在线试玩：https://william-wzp.github.io/tiangong-wenjian/**（推荐 Chrome / Edge 桌面浏览器，首次点击页面后出声）
+
+| | |
+|:--:|:--:|
+| ![标题画面](docs/screenshots/01_title.jpg) | ![仙品请剑](docs/screenshots/02_draw_xian.jpg) |
+| ![剑灵结果卡](docs/screenshots/03_sword_card.jpg) | ![万剑阁内景](docs/screenshots/04_pavilion.jpg) |
+| ![白天拾荒](docs/screenshots/05_day.jpg) | ![夜战](docs/screenshots/06_night.jpg) |
+| ![灵根三选一](docs/screenshots/07_roots.jpg) | ![第三夜首领战](docs/screenshots/08_boss.jpg) |
+
+截图由程序在真实运行的游戏中自动截取，美术目前全部为程序生成（替换方式见下文「美术怎么替换」）。
+
 ## 一局怎么玩
 
 ```
@@ -88,6 +99,7 @@ lib/three.min.js      three.js r128（本地副本，保证 file:// 可直接打
 assets/manifest.js    美术替换登记表（见下文）
 docs/                 PRD 与美术清单
 tools/build_single.py 打包成单文件 HTML
+docs/screenshots/      README 用的游戏截图
 ```
 
 模块按文件名顺序加载，靠全局变量互相引用（没有打包器）。新增文件请在 `index.html` 末尾按依赖顺序加 `<script>`。
