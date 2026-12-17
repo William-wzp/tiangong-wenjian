@@ -4,7 +4,7 @@
 
 国风重彩水墨 + 暗黑武侠的 3D 肉鸽（roguelite）。纯网页实现（three.js），**无需安装、无需构建，双击 `index.html` 就能玩**。当前是黑客松演示版（V3 PRD 的 P0 范围），欢迎一起迭代。
 
-**▶ 在线试玩：https://william-wzp.github.io/tiangong-wenjian/**（推荐 Chrome / Edge 桌面浏览器，首次点击页面后出声）
+**▶ [在线试玩：https://william-wzp.github.io/tiangong-wenjian/](https://william-wzp.github.io/tiangong-wenjian/)**（推荐 Chrome / Edge 桌面浏览器，首次点击页面后出声）
 
 | | |
 |:--:|:--:|
@@ -147,4 +147,4 @@ docs/screenshots/      README 用的游戏截图
 
 ## 版权与授权
 
-仓库暂未指定开源协议，默认保留所有权利，仅限协作者内部使用。`lib/three.min.js` 为 three.js（MIT 协议）。游戏内目前没有第三方美术素材；之后放进来的 AI 生成图，请先确认所用平台的使用条款。
+代码以 [MIT 协议](LICENSE) 开源（署名 `William-wzp`，见仓库根目录 `LICENSE`）。`lib/three.min.js` 为 three.js（MIT 协议）。游戏内目前没有第三方美术素材；之后放进来的 AI 生成图，请先确认所用平台的使用条款。
